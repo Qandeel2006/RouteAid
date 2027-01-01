@@ -214,7 +214,7 @@ def location_data(
 
 @lru_cache(maxsize=3)
 def city_graph(city: str):
-        return load_map(map_file(f"{city}-roads.osm"))
+    return load_map(map_file(f"{city}-roads.osm"))
 
 
 @lru_cache(maxsize=3)
@@ -239,8 +239,8 @@ def route(start: str, goal: str, city: str | None = None,
             "explored_ids": explored[:3000]}
 
 
-PUBLIC_FILES = {
-    from fastapi.middleware.gzip import GZipMiddleware
+# --- Serve the map files and icon even when they are not in folders ---
+from fastapi.middleware.gzip import GZipMiddleware
 
 app.add_middleware(GZipMiddleware)   # compresses the large map files
 
@@ -260,6 +260,9 @@ def map_data(name: str) -> FileResponse:
 @app.get("/docs/routeaid-icon.svg")
 def icon() -> FileResponse:
     return FileResponse(BASE_DIR / "routeaid-icon.svg", media_type="image/svg+xml")
+
+
+PUBLIC_FILES = {
     "index.html": "text/html; charset=utf-8",
     "styles.css": "text/css; charset=utf-8",
     "app.js": "application/javascript; charset=utf-8",
