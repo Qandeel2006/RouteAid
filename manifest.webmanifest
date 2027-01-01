@@ -1,0 +1,17 @@
+{
+  "name": "RouteAid Emergency Routing",
+  "short_name": "RouteAid",
+  "description": "Emergency hospital and pharmacy routing with A* and OpenStreetMap road data.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#faf8ff",
+  "theme_color": "#6138d4",
+  "icons": [
+    {
+      "src": "docs/routeaid-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

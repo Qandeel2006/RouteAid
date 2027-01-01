@@ -1,0 +1,9 @@
+.git
+.agents
+.codex
+__pycache__
+*.pyc
+data_cache
+*.pdf
+*.pptx
+RouteAid-HuggingFace-Ready.zip

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+    <meta name="theme-color" content="#6138d4" />
+    <meta name="description" content="Hospital and pharmacy routing with A* and OpenStreetMap road data." />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="docs/routeaid-icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <title>RouteAid | Hospital and pharmacy routing</title>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="brand" href="#home" aria-label="RouteAid home"><span class="brand-pin">✚</span><span><strong>RouteAid</strong><small>Find. Navigate. Care.</small></span><b>♡</b></a>
+        <nav aria-label="Primary navigation"><a class="is-current" href="#home">⌂&nbsp; Home</a><a href="#planner">Route planner</a><a href="#how-it-works">How it works</a></nav>
+        <div class="header-status"><span id="header-status-pill"><i></i><em id="header-status-text">Road network ready</em></span></div>
+      </header>
+
+      <main id="home">
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">OpenStreetMap · A* route search</p>
+            <h1>Find the Nearest<br><em>Hospital</em> or <em>Pharmacy</em></h1>
+            <p>Auto-detects your location, compares real roads, and zooms straight to the best route.</p>
+          </div>
+          <div class="care-illustration" aria-hidden="true">
+            <div class="soft-circle"></div><div class="cloud cloud-one"></div><div class="cloud cloud-two"></div>
+            <div class="tree left-tree"><i></i></div><div class="tree right-tree"><i></i></div>
+            <div class="hospital-building"><div class="hospital-cross">✚</div><div class="windows"></div><div class="door"></div></div>
+            <div class="pharmacy-building"><strong>PHARMACY</strong><div></div></div>
+            <span class="floating-pin">●</span>
+          </div>
+        </section>
+
+        <section id="planner" class="route-workspace" aria-label="Care route planner">
+          <aside class="route-panel">
+            <div class="facility-tabs" role="tablist" aria-label="Destination type">
+              <button id="hospital-tab" class="is-active" type="button" role="tab" aria-selected="true">✚&nbsp; Hospital</button>
+              <button id="pharmacy-tab" type="button" role="tab" aria-selected="false">⌁&nbsp; Pharmacy</button>
+            </div>
+
+            <div class="form-group">
+              <label for="location-route">⌖&nbsp; Starting point</label>
+              <button id="location-route" class="select-like location-field" type="button">
+                <span id="location-icon" class="loc-icon">◎</span>
+                <span id="location-label" class="loc-label">Use my current location</span>
+                <b id="location-action" aria-hidden="true">➤</b>
+              </button>
+              <p id="location-status" class="field-hint" aria-live="polite">RouteAid will connect your current location automatically when permitted.</p>
+            </div>
+
+            <div class="form-group">
+              <label for="city-select">⌾&nbsp; City road network</label>
+              <select id="city-select">
+                <option value="abbottabad">Abbottabad</option>
+                <option value="haripur">Haripur</option>
+                <option value="islamabad">Islamabad (Blue Area)</option>
+              </select>
+              <p id="data-status" class="field-hint" aria-live="polite">Loading local road data…</p>
+            </div>
+
+            <div class="form-group">
+              <label for="destination-select">✚&nbsp; Destination</label>
+              <div class="select-wrap">
+                <select id="destination-select" aria-label="Choose hospital or pharmacy destination">
+                  <option value="__nearest__">Nearest Hospital (Automatic)</option>
+                </select>
+                <span class="select-chevron" aria-hidden="true">⌄</span>
+              </div>
+              <p id="destination-hint" class="field-hint">Open the list to choose a specific hospital nearby.</p>
+            </div>
+
+            <div class="route-buttons">
+              <button id="find-route" type="button">➤&nbsp; Find route <b>→</b></button>
+              <button id="clear-route" type="button" aria-label="Clear route" title="Clear route">↺</button>
+            </div>
+
+            <section class="best-option" aria-live="polite">
+              <div class="best-heading">
+                <span>ϟ&nbsp; Best option</span>
+                <span id="best-basis" class="best-basis">From map center</span>
+              </div>
+              <button id="best-option-card" class="best-primary" type="button">
+                <div id="best-thumb" class="facility-thumbnail" aria-hidden="true">✚</div>
+                <div class="facility-details">
+                  <strong id="best-facility-name">Finding nearest hospital…</strong>
+                  <span id="best-facility-meta">★ OpenStreetMap listing</span>
+                  <small id="best-facility-detail">Click the map or allow location to route</small>
+                </div>
+              </button>
+              <div class="nearest-list-wrap">
+                <div class="nearest-list-title">
+                  <span id="nearest-list-heading">Nearby hospitals</span>
+                  <small id="nearest-list-count"></small>
+                </div>
+                <ul id="nearest-list" class="nearest-list" aria-label="Nearest facilities list"></ul>
+              </div>
+            </section>
+          </aside>
+
+          <section class="map-card" aria-label="Interactive OpenStreetMap road network">
+            <canvas id="road-map" aria-label="Interactive OpenStreetMap road network. Drag to pan, scroll or pinch to zoom, click to choose start or facility."></canvas>
+            <div id="map-tooltip" class="map-tooltip" hidden></div>
+            <div id="map-message" class="map-message">Loading road network…</div>
+
+            <div class="map-top-left">
+              <div class="live-map"><i></i><span id="active-city">Abbottabad road network</span></div>
+              <div class="map-layer-toggle" role="group" aria-label="Map style">
+                <button id="layer-street" class="is-active" type="button" title="Street map with road names">Street</button>
+                <button id="layer-graph" type="button" title="Clean A* road graph view">Graph</button>
+                <button id="toggle-explored" type="button" title="Show nodes explored by A*">A* nodes</button>
+              </div>
+            </div>
+
+            <div class="map-top-right">
+              <button id="map-location" class="map-float" type="button" aria-label="Use my current location" title="Use my current location">◎</button>
+              <button id="map-clear" class="map-float" type="button" aria-label="Clear route" title="Clear route">↺</button>
+            </div>
+
+            <aside id="route-summary" class="route-summary" aria-live="polite">
+              <div class="summary-title">
+                <div>
+                  <p class="eyebrow">Route result</p>
+                  <h2 id="route-title">Choose a start point</h2>
+                </div>
+                <div class="summary-actions">
+                  <span class="algo-badge">A*</span>
+                  <button id="summary-toggle" class="summary-toggle" type="button" aria-label="Collapse route panel" title="Collapse / expand">−</button>
+                </div>
+              </div>
+              <div class="summary-body">
+                <div class="summary-metrics">
+                  <div><strong id="travel-time">—</strong><small>Estimated time</small></div>
+                  <div><strong id="distance">—</strong><small>Road distance</small></div>
+                  <div><strong id="explored">—</strong><small>Nodes explored</small></div>
+                </div>
+                <p id="route-note">Allow location access or click anywhere on the map to find the nearest hospital automatically.</p>
+              </div>
+            </aside>
+
+            <div class="map-bottom-left">
+              <div class="selection-status" aria-live="polite">
+                <i></i>
+                <span id="mode-text">Click map to set start · drag to pan</span>
+              </div>
+              <button id="custom-mode-btn" class="mode-toggle-btn" type="button" aria-pressed="false" title="Toggle manual two-point routing">Two-point mode</button>
+            </div>
+
+            <div class="map-bottom-center">
+              <div class="map-key">
+                <span><i class="key-road"></i>Main road</span>
+                <span><i class="key-route"></i>A* route</span>
+                <span><i class="key-hospital"></i>Hospital</span>
+                <span><i class="key-pharmacy"></i>Pharmacy</span>
+              </div>
+              <div id="scale-bar" class="scale-bar" aria-hidden="true"><span></span><small>500 m</small></div>
+            </div>
+
+            <p class="map-attribution">© OpenStreetMap contributors</p>
+
+            <div class="map-side-tools" aria-label="Map zoom controls">
+              <button id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in">+</button>
+              <button id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out">−</button>
+              <button id="zoom-fit" type="button" aria-label="Fit route or city" title="Fit route or city">⊡</button>
+            </div>
+          </section>
+        </section>
+
+        <section id="how-it-works" class="trust-strip"><span>◷&nbsp; Real-time A* search</span><i></i><span>♜&nbsp; Hospitals & pharmacies</span><i></i><span>⌖&nbsp; Pan, zoom & live city maps</span></section>
+      </main>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>
