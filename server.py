@@ -214,7 +214,7 @@ def location_data(
 
 @lru_cache(maxsize=3)
 def city_graph(city: str):
-    return load_map(BASE_DIR / "data" / f"{city}-roads.osm")
+        return load_map(map_file(f"{city}-roads.osm"))
 
 
 @lru_cache(maxsize=3)
@@ -240,6 +240,26 @@ def route(start: str, goal: str, city: str | None = None,
 
 
 PUBLIC_FILES = {
+    from fastapi.middleware.gzip import GZipMiddleware
+
+app.add_middleware(GZipMiddleware)   # compresses the large map files
+
+
+def map_file(name: str) -> Path:
+    inside_folder = BASE_DIR / "data" / name
+    return inside_folder if inside_folder.is_file() else BASE_DIR / name
+
+
+@app.get("/data/{name}")
+def map_data(name: str) -> FileResponse:
+    if name not in ("abbottabad-roads.osm", "haripur-roads.osm", "islamabad-roads.osm"):
+        raise HTTPException(status_code=404, detail="Not found")
+    return FileResponse(map_file(name), media_type="application/xml")
+
+
+@app.get("/docs/routeaid-icon.svg")
+def icon() -> FileResponse:
+    return FileResponse(BASE_DIR / "routeaid-icon.svg", media_type="image/svg+xml")
     "index.html": "text/html; charset=utf-8",
     "styles.css": "text/css; charset=utf-8",
     "app.js": "application/javascript; charset=utf-8",
